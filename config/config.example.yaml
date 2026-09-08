@@ -1,0 +1,18 @@
+version: 1
+
+inventory:
+  output_file: /app/inventory/proxmox-vms.csv
+
+proxmox:
+  - name: name
+    host: pve01.seudominio.local
+    port: 8006
+
+    user: graylog-sync@pve
+
+    token_name_env: PVE_TOKEN_NAME
+    token_secret_env: PVE_TOKEN_SECRET
+
+    verify_ssl: false
+
+    pbs: pbs01
