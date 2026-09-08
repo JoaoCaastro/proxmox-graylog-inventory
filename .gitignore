@@ -3,32 +3,36 @@
 .env.*
 !.env.example
 
-# Local config
+# Local configuration
 config/config.yaml
 
-# Runtime inventory
+# Generated inventory
 inventory/
 
 # Python
 __pycache__/
 *.py[cod]
 *.egg-info/
+
+# Tool caches
 .pytest_cache/
 .mypy_cache/
 .ruff_cache/
 
-# Virtualenv
-.venv/
-venv/
-
-# Coverage / build
+# Coverage
 .coverage
 coverage.xml
 htmlcov/
+
+# Virtual environment
+.venv/
+venv/
+
+# Build
 build/
 dist/
 
-# IDE / OS
+# Editors / OS
 .vscode/
 .idea/
 .DS_Store

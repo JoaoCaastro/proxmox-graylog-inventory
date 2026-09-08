@@ -6,7 +6,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "proxmox-graylog-sync"
 version = "0.1.0"
-description = "Synchronize Proxmox VM inventory with Graylog"
+description = "Synchronize Proxmox VM inventory with Graylog lookup tables"
 requires-python = ">=3.12"
 
 dependencies = [
@@ -24,6 +24,7 @@ dev = [
     "mypy",
     "bandit",
     "pip-audit",
+    "types-PyYAML",
 ]
 
 
@@ -31,5 +32,29 @@ dev = [
 where = ["src"]
 
 
+[tool.ruff]
+line-length = 100
+
+
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+
+
+[tool.mypy]
+python_version = "3.12"
+strict = true
+
+
+[[tool.mypy.overrides]]
+module = [
+    "proxmoxer",
+    "proxmoxer.*",
+]
+ignore_missing_imports = true
+
+[tool.coverage.run]
+source = ["proxmox_graylog_sync"]
+
+[tool.coverage.report]
+show_missing = true
+fail_under = 80

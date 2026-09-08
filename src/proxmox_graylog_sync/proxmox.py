@@ -8,7 +8,7 @@ def create_client(
     user: str,
     token_name: str,
     token_value: str,
-    verify_ssl: bool = False,
+    verify_ssl: bool = True,
     port: int = 8006,
 ) -> ProxmoxAPI:
     return ProxmoxAPI(
@@ -21,12 +21,23 @@ def create_client(
     )
 
 
-def get_virtual_machines(client: ProxmoxAPI) -> list[dict[str, Any]]:
-    resources = client.cluster.resources.get(type="vm")
+def get_virtual_machines(
+    client: ProxmoxAPI,
+) -> list[dict[str, Any]]:
+    raw_resources: Any = client.cluster.resources.get(type="vm")
 
-    return [
-        resource
-        for resource in resources
-        if resource.get("type") in {"qemu", "lxc"}
-    ]
+    if not isinstance(raw_resources, list):
+        raise TypeError("Unexpected response type from Proxmox API: expected list")
 
+    resources: list[dict[str, Any]] = []
+
+    for resource in raw_resources:
+        if not isinstance(resource, dict):
+            continue
+
+        if resource.get("type") not in {"qemu", "lxc"}:
+            continue
+
+        resources.append(resource)
+
+    return resources

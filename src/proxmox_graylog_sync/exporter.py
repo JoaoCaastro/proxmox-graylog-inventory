@@ -1,12 +1,19 @@
 import csv
 import os
 from pathlib import Path
+from typing import Any
 
 
-def export_csv(records: list[dict], destination: str) -> None:
+def export_csv(
+    records: list[dict[str, Any]],
+    destination: str,
+) -> None:
     path = Path(destination)
 
-    path.parent.mkdir(parents=True, exist_ok=True)
+    path.parent.mkdir(
+        parents=True,
+        exist_ok=True,
+    )
 
     temporary = path.with_suffix(".tmp")
 
@@ -30,13 +37,7 @@ def export_csv(records: list[dict], destination: str) -> None:
         file.flush()
         os.fsync(file.fileno())
 
-    os.replace(temporary, path)
-
-def validate_inventory(records: list[dict]) -> None:
-    if not records:
-        raise ValueError("Inventory cannot be empty")
-
-    keys = [record["key"] for record in records]
-
-    if len(keys) != len(set(keys)):
-        raise ValueError("Duplicate lookup keys detected")
+    os.replace(
+        temporary,
+        path,
+    )

@@ -1,11 +1,14 @@
+from typing import Any
+
+
 def normalize_vm(
-    vm: dict,
+    vm: dict[str, Any],
     environment: str,
     pbs: str,
-) -> dict:
+) -> dict[str, Any]:
     vmid = int(vm["vmid"])
 
-    name = vm.get("name", "").strip()
+    name = str(vm.get("name", "")).strip()
 
     if not name:
         name = f"VM-{vmid}"
@@ -21,7 +24,10 @@ def normalize_vm(
         "status": vm.get("status", "unknown"),
     }
 
-def validate_inventory(records: list[dict]) -> None:
+
+def validate_inventory(
+    records: list[dict[str, Any]],
+) -> None:
     if not records:
         raise ValueError("Inventory cannot be empty")
 

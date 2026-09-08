@@ -1,12 +1,11 @@
 import logging
 import os
-import sys
+from typing import Any
 
 from proxmox_graylog_sync.config import load_config
 from proxmox_graylog_sync.exporter import export_csv
 from proxmox_graylog_sync.inventory import normalize_vm, validate_inventory
 from proxmox_graylog_sync.proxmox import create_client, get_virtual_machines
-
 
 logging.basicConfig(
     level=logging.INFO,
@@ -22,7 +21,7 @@ def main() -> int:
 
         config = load_config()
 
-        inventory = []
+        inventory: list[dict[str, Any]] = []
 
         for environment in config["proxmox"]:
             logger.info(
@@ -38,14 +37,10 @@ def main() -> int:
             token_secret = os.getenv(token_secret_env)
 
             if not token_name:
-                raise RuntimeError(
-                    f"Environment variable {token_name_env} is not defined"
-                )
+                raise RuntimeError(f"Environment variable {token_name_env} is not defined")
 
             if not token_secret:
-                raise RuntimeError(
-                    f"Environment variable {token_secret_env} is not defined"
-                )
+                raise RuntimeError(f"Environment variable {token_secret_env} is not defined")
 
             client = create_client(
                 host=environment["host"],
