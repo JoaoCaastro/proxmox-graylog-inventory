@@ -1,9 +1,19 @@
+import os
 from pathlib import Path
 from typing import Any
 
 import yaml
 
-DEFAULT_CONFIG_PATH = "/app/config/config.yaml"
+DEFAULT_CONFIG_PATH = "/etc/proxmox-graylog-sync/config.yaml"
+
+
+def get_config_path() -> Path:
+    return Path(
+        os.getenv(
+            "PROXMOX_GRAYLOG_SYNC_CONFIG",
+            DEFAULT_CONFIG_PATH,
+        )
+    )
 
 
 def load_config(
