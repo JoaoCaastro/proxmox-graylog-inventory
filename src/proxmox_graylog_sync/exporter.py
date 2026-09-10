@@ -27,6 +27,7 @@ def export_csv(
             delimiter=",",
             quotechar='"',
             quoting=csv.QUOTE_ALL,
+            lineterminator="\n",
         )
 
         writer.writerow(["key", "value"])

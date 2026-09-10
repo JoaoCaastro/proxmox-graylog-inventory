@@ -1,0 +1,33 @@
+rule "PBS - VM Inventory Enrichment"
+when
+    has_field("pbs_name") &&
+    has_field("resource_ref")
+then
+
+    let lookup_key =
+        concat(
+            to_string($message.pbs_name),
+            concat(
+                ":",
+                to_string($message.resource_ref)
+            )
+        );
+
+    let resource_name =
+        lookup_value(
+            lookup_table: "proxmox_vm_inventory",
+            key: lookup_key,
+            default: "UNKNOWN_VM"
+        );
+
+    set_field(
+        "vm_lookup_key",
+        lookup_key
+    );
+
+    set_field(
+        "vm_name",
+        resource_name
+    );
+
+end

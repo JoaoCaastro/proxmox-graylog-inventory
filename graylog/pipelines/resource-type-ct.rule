@@ -1,0 +1,10 @@
+rule "PBS - Classify Resource Type CT"
+when
+    has_field("resource_ref") &&
+    starts_with(
+        to_string($message.resource_ref),
+        "ct-"
+    )
+then
+    set_field("resource_type", "CT");
+end

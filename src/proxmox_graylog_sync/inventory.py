@@ -14,14 +14,24 @@ def normalize_vm(
     if not name:
         name = f"VM-{vmid}"
 
+    resource_type = str(vm.get("type", "unknown")).lower()
+
+    if resource_type == "qemu":
+        backup_type = "vm"
+    elif resource_type == "lxc":
+        backup_type = "ct"
+    else:
+        raise ValueError(f"Unsupported Proxmox resource type: {resource_type}")
+
     return {
-        "key": f"{pbs.lower()}:vm-{vmid}",
+        "key": f"{pbs.lower()}:{backup_type}-{vmid}",
         "vmid": vmid,
         "name": name,
         "node": str(vm.get("node", "unknown")),
         "environment": environment,
         "pbs": pbs.lower(),
-        "type": str(vm.get("type", "unknown")),
+        "type": resource_type,
+        "backup_type": backup_type,
         "status": str(vm.get("status", "unknown")),
     }
 

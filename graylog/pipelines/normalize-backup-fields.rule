@@ -1,0 +1,20 @@
+rule "PBS - Normalize Backup Fields"
+when
+    has_field("pbsNumber") &&
+    has_field("vmNumber")
+then
+
+    let pbs =
+        lowercase(
+            to_string($message.pbsNumber)
+        );
+
+    let resource =
+        lowercase(
+            to_string($message.vmNumber)
+        );
+
+    set_field("pbs_name", pbs);
+    set_field("resource_ref", resource);
+
+end

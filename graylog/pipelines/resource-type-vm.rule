@@ -1,0 +1,10 @@
+rule "PBS - Classify Resource Type VM"
+when
+    has_field("resource_ref") &&
+    starts_with(
+        to_string($message.resource_ref),
+        "vm-"
+    )
+then
+    set_field("resource_type", "VM");
+end
