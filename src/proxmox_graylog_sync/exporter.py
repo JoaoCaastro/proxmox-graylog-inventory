@@ -22,7 +22,13 @@ def export_csv(
         newline="",
         encoding="utf-8",
     ) as file:
-        writer = csv.writer(file)
+        writer = csv.writer(
+            file,
+            delimiter=",",
+            quotechar='"',
+            quoting=csv.QUOTE_ALL,
+            lineterminator="\n",
+        )
 
         writer.writerow(["key", "value"])
 

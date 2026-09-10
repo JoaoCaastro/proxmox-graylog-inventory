@@ -5,7 +5,7 @@ from typing import Any
 from proxmox_graylog_sync.config import load_config
 from proxmox_graylog_sync.exporter import export_csv
 from proxmox_graylog_sync.inventory import normalize_vm, validate_inventory
-from proxmox_graylog_sync.proxmox import create_client, get_virtual_machines
+from proxmox_graylog_sync.proxmox import connect_to_cluster, get_virtual_machines
 
 logging.basicConfig(
     level=logging.INFO,
@@ -24,10 +24,11 @@ def main() -> int:
         inventory: list[dict[str, Any]] = []
 
         for environment in config["proxmox"]:
+            cluster_name = environment["name"]
+
             logger.info(
-                "Connecting to Proxmox environment=%s host=%s",
-                environment["name"],
-                environment["host"],
+                "Starting cluster inventory cluster=%s",
+                cluster_name,
             )
 
             token_name_env = environment["token_name_env"]
@@ -42,31 +43,44 @@ def main() -> int:
             if not token_secret:
                 raise RuntimeError(f"Environment variable {token_secret_env} is not defined")
 
-            client = create_client(
-                host=environment["host"],
+            verify_ssl = environment.get(
+                "verify_ssl",
+                True,
+            )
+
+            if not verify_ssl:
+                logger.warning(
+                    "TLS certificate verification disabled cluster=%s",
+                    cluster_name,
+                )
+
+            client, connected_host = connect_to_cluster(
+                endpoints=environment["endpoints"],
                 user=environment["user"],
                 token_name=token_name,
                 token_value=token_secret,
-                verify_ssl=environment.get("verify_ssl", True),
+                verify_ssl=verify_ssl,
                 port=environment.get("port", 8006),
             )
 
             resources = get_virtual_machines(client)
 
             logger.info(
-                "Proxmox environment=%s returned %d VMs",
-                environment["name"],
+                "Cluster inventory collected cluster=%s endpoint=%s vm_count=%d",
+                cluster_name,
+                connected_host,
                 len(resources),
             )
 
             for vm in resources:
-                inventory.append(
-                    normalize_vm(
-                        vm,
-                        environment["name"],
-                        environment["pbs"],
+                for pbs in environment["pbs"]:
+                    inventory.append(
+                        normalize_vm(
+                            vm,
+                            cluster_name,
+                            pbs,
+                        )
                     )
-                )
 
         validate_inventory(inventory)
 

@@ -51,6 +51,7 @@ def test_normalize_vm_lowercases_pbs() -> None:
     vm: dict[str, Any] = {
         "vmid": 502,
         "name": "TEST",
+        "type": "qemu",
     }
 
     result = normalize_vm(
@@ -91,3 +92,59 @@ def test_validate_duplicate_lookup_keys() -> None:
         match="Duplicate lookup keys detected",
     ):
         validate_inventory(inventory)
+
+
+def test_normalize_lxc_container() -> None:
+    container: dict[str, Any] = {
+        "vmid": 110,
+        "name": "CONTAINER-TEST",
+        "node": "pve01",
+        "type": "lxc",
+        "status": "running",
+    }
+
+    result = normalize_vm(
+        container,
+        environment="xturbo",
+        pbs="pbs01",
+    )
+
+    assert result["key"] == "pbs01:ct-110"
+    assert result["vmid"] == 110
+    assert result["name"] == "CONTAINER-TEST"
+    assert result["type"] == "lxc"
+    assert result["backup_type"] == "ct"
+
+
+def test_normalize_qemu_vm() -> None:
+    vm: dict[str, Any] = {
+        "vmid": 147,
+        "name": "VM-TEST",
+        "type": "qemu",
+    }
+
+    result = normalize_vm(
+        vm,
+        environment="xturbo",
+        pbs="pbs03-xturbo",
+    )
+
+    assert result["key"] == "pbs03-xturbo:vm-147"
+    assert result["backup_type"] == "vm"
+
+
+def test_normalize_vm_without_type_fails() -> None:
+    vm: dict[str, Any] = {
+        "vmid": 502,
+        "name": "TEST",
+    }
+
+    with pytest.raises(
+        ValueError,
+        match="Unsupported Proxmox resource type: unknown",
+    ):
+        normalize_vm(
+            vm,
+            environment="xturbo",
+            pbs="pbs01",
+        )

@@ -1,0 +1,14 @@
+rule "PBS - Classify Backup Success"
+when
+    has_field("taskstatus") &&
+    uppercase(
+        to_string($message.taskstatus)
+    ) == "OK"
+then
+
+    set_field(
+        "backup_status",
+        "SUCCESS"
+    );
+
+end

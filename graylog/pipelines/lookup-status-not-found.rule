@@ -1,0 +1,7 @@
+rule "PBS - VM Lookup Status Not Found"
+when
+    has_field("vm_name") &&
+    to_string($message.vm_name) == "UNKNOWN_VM"
+then
+    set_field("vm_lookup_status", "NOT_FOUND");
+end

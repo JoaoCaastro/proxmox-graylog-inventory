@@ -4,15 +4,38 @@ inventory:
   output_file: /app/inventory/proxmox-vms.csv
 
 proxmox:
-  - name: name
-    host: pve01.seudominio.local
+  - name: cluster-proxmox
+    endpoints: 
+      - ...
+      - ...
+
     port: 8006
 
     user: graylog-sync@pve
 
-    token_name_env: PVE_TOKEN_NAME
-    token_secret_env: PVE_TOKEN_SECRET
+    token_name_env: PVE_PROXMOX_TOKEN_ID
+    token_secret_env: PVE_PROXMOX_TOKEN_SECRET
 
     verify_ssl: false
 
-    pbs: pbs01
+    pbs: 
+      - pbs01
+      - pbs02
+
+  - name: cluster-proxmox02
+    endpoints: 
+      - ...
+      - ...
+
+    port: 8006
+
+    user: graylog-sync@pve
+
+    token_name_env: PVE_PROXMOX02_TOKEN_ID
+    token_secret_env: PVE_PROXMOX02_TOKEN_SECRET
+
+    verify_ssl: false
+
+    pbs: 
+      - pbs01
+      - pbs02
